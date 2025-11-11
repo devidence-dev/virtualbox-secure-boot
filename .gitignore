@@ -1,0 +1,28 @@
+# Editor and IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# System files
+.github/
+.gitkeep
+
+# Build and temp files
+*.o
+*.so
+*.a
+*.pyc
+__pycache__/
+*.egg-info/
+
+# Credentials and keys (if any are added in the future)
+*.key
+*.pem
+private.*
+
+# OS
+Thumbs.db
+.directory
