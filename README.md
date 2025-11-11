@@ -1,6 +1,6 @@
-# Complete Guide: VirtualBox with Secure Boot on Ubuntu
+# 🖥️ Complete Guide: VirtualBox with Secure Boot on Ubuntu
 
-## Initial Problem
+## 🚨 Initial Problem
 
 When trying to use VirtualBox with Secure Boot enabled, the following error appears:
 
@@ -11,16 +11,16 @@ The VirtualBox Linux kernel driver is either not loaded or not set up correctly.
 
 This occurs because Secure Boot requires all kernel modules to be signed with a trusted key, and Ubuntu doesn't automatically sign VirtualBox modules.
 
-## Prerequisites
+## 📋 Prerequisites
 
-- Ubuntu with Secure Boot enabled
-- VirtualBox installed
-- Root/sudo access
-- Internet connection
+- ✅ Ubuntu with Secure Boot enabled
+- ✅ VirtualBox installed
+- ✅ Root/sudo access
+- ✅ Internet connection
 
-## Complete Solution
+## 🔧 Complete Solution
 
-### Step 1: Verify the current kernel
+### 🔍 Step 1: Verify the current kernel
 
 ```
 uname -r
@@ -28,7 +28,7 @@ uname -r
 
 Write down the kernel version, you'll need it later.
 
-### Step 2: Check module status
+### 🔍 Step 2: Check module status
 
 ```
 lsmod | grep vbox
@@ -36,7 +36,7 @@ lsmod | grep vbox
 
 If it shows nothing, the modules are not loaded (expected behavior).
 
-### Step 3: Install necessary dependencies
+### 📦 Step 3: Install necessary dependencies
 
 ```
 sudo apt install --reinstall linux-headers-$(uname -r) virtualbox-dkms dkms build-essential
@@ -44,7 +44,7 @@ sudo apt install --reinstall linux-headers-$(uname -r) virtualbox-dkms dkms buil
 
 Wait for the installation to complete.
 
-### Step 4: Confirm the Secure Boot problem
+### ⚠️ Step 4: Confirm the Secure Boot problem
 
 ```
 sudo modprobe vboxdrv
@@ -57,7 +57,7 @@ modprobe: ERROR: could not insert 'vboxdrv': Key was rejected by service
 
 This error confirms that Secure Boot is blocking unsigned modules.
 
-### Step 5: Remove current VirtualBox modules
+### 🗑️ Step 5: Remove current VirtualBox modules
 
 ```
 sudo dkms remove virtualbox/7.0.16 --all
@@ -65,11 +65,11 @@ sudo dkms remove virtualbox/7.0.16 --all
 
 **Note:** Adjust the version (7.0.16) according to your installation. You can verify it with `dpkg -l | grep virtualbox`.
 
-### Step 6: Install the module signing script
+### 🔐 Step 6: Install the module signing script
 
 The `sign-vbox.sh` script and installation helper are available in the `scripts/` directory of this repository.
 
-**Option A: Automated Installation (Recommended)**
+**Option A: 🤖 Automated Installation (Recommended)**
 
 ```
 cd scripts/
@@ -77,11 +77,11 @@ sudo ./install-signing-script.sh
 ```
 
 This will automatically:
-1. Create the `/root/module-signing` directory
-2. Install and configure the signing script
-3. Configure DKMS to use it
+1. 📁 Create the `/root/module-signing` directory
+2. ⚙️ Install and configure the signing script
+3. 🔧 Configure DKMS to use it
 
-**Option B: Manual Installation**
+**Option B: 🔧 Manual Installation**
 
 ```
 sudo mkdir -p /root/module-signing
@@ -91,11 +91,11 @@ echo 'SIGN_TOOL="/root/module-signing/sign-vbox.sh"' | sudo tee /etc/dkms/virtua
 ```
 
 The `sign-vbox.sh` script automatically handles:
-- Decompression of zstd-compressed modules
-- Signing with SHA256 and MOK keys
-- Recompression for compatibility
+- 📦 Decompression of zstd-compressed modules
+- ✍️ Signing with SHA256 and MOK keys
+- 🔄 Recompression for compatibility
 
-### Step 7: Recompile VirtualBox modules
+### 🔨 Step 7: Recompile VirtualBox modules
 
 ```
 sudo dkms install virtualbox/7.0.16
@@ -116,7 +116,7 @@ Signing module /var/lib/dkms/virtualbox/7.0.16/build/vboxnetflt/vboxnetflt.ko
 
 **Important note:** Ubuntu automatically uses MOK keys stored in `/var/lib/shim-signed/mok/`. These keys are automatically generated during Ubuntu installation.
 
-### Step 8: Check if Ubuntu's MOK key is enrolled
+### 🔍 Step 8: Check if Ubuntu's MOK key is enrolled
 
 ```
 sudo mokutil --test-key /var/lib/shim-signed/mok/MOK.der
@@ -124,7 +124,7 @@ sudo mokutil --test-key /var/lib/shim-signed/mok/MOK.der
 
 If the result is **"is not enrolled"**, continue with the next step.
 
-### Step 9: Import the MOK key into UEFI firmware
+### 🔑 Step 9: Import the MOK key into UEFI firmware
 
 ```
 sudo mokutil --import /var/lib/shim-signed/mok/MOK.der
@@ -138,13 +138,13 @@ input password:
 input password again:
 ```
 
-### Step 10: Restart the system to enroll the key
+### 🔄 Step 10: Restart the system to enroll the key
 
 ```
 sudo reboot
 ```
 
-### Step 11: Enroll the key in MOK Manager (Blue screen)
+### 🔵 Step 11: Enroll the key in MOK Manager (Blue screen)
 
 During reboot, **before Ubuntu loads**, a **blue screen** called "**Perform MOK Management**" or "**MOK Manager**" will appear.
 
@@ -163,7 +163,7 @@ During reboot, **before Ubuntu loads**, a **blue screen** called "**Perform MOK 
 
 The system will reboot and Ubuntu will load normally.
 
-### Step 12: Verify that modules load correctly
+### ✅ Step 12: Verify that modules load correctly
 
 ```
 sudo modprobe vboxdrv
@@ -171,7 +171,7 @@ sudo modprobe vboxdrv
 
 **If it shows no error**, it means it worked correctly. The absence of output is a good sign.
 
-### Step 13: Confirm that modules are loaded
+### 📊 Step 13: Confirm that modules are loaded
 
 ```
 lsmod | grep vbox
@@ -186,7 +186,7 @@ vboxdrv               696320  2 vboxnetadp,vboxnetflt
 
 You should see the three VirtualBox modules loaded.
 
-### Step 14: Start VirtualBox
+### 🚀 Step 14: Start VirtualBox
 
 ```
 virtualbox
@@ -196,9 +196,9 @@ Or open VirtualBox from the applications menu.
 
 ---
 
-## Additional Problem: KVM Conflict
+## ⚠️ Additional Problem: KVM Conflict
 
-### Symptom
+### 🚨 Symptom
 
 When trying to start a virtual machine, the following error appears:
 
@@ -210,11 +210,11 @@ Component: ConsoleWrap
 Interface: IConsole {6ac83d89-6ee7-4e33-8ae6-b257b2e81be8}
 ```
 
-### Cause
+### 🔍 Cause
 
 The KVM (Kernel-based Virtual Machine) modules are loaded and are using hardware virtualization (AMD-V or Intel VT-x), blocking VirtualBox.
 
-### Temporary Solution: Unload KVM modules
+### 🩹 Temporary Solution: Unload KVM modules
 
 For **AMD** (Ryzen, Athlon processors, etc.):
 ```
@@ -230,7 +230,7 @@ sudo rmmod kvm
 
 After running these commands, try starting your VM in VirtualBox again.
 
-### Permanent Solution: Prevent KVM from loading automatically
+### 🛡️ Permanent Solution: Prevent KVM from loading automatically
 
 If you don't use KVM/QEMU and only use VirtualBox, you can prevent KVM modules from loading at startup:
 
@@ -247,66 +247,66 @@ sudo update-initramfs -u
 sudo reboot
 ```
 
-**Note:** If you use both VirtualBox and KVM-based tools (like virt-manager, QEMU, etc.), **DO NOT apply the permanent solution**. Instead, use the temporary solution by unloading KVM modules only when you need to use VirtualBox.
+**⚠️ Note:** If you use both VirtualBox and KVM-based tools (like virt-manager, QEMU, etc.), **DO NOT apply the permanent solution**. Instead, use the temporary solution by unloading KVM modules only when you need to use VirtualBox.
 
 ---
 
-## Final Verification
+## 🎯 Final Verification
 
 ✅ **If everything worked correctly:**
 
-- `lsmod | grep vbox` shows three modules: vboxdrv, vboxnetflt, vboxnetadp
-- VirtualBox starts without kernel driver errors
-- You can create and start virtual machines without issues
-- Secure Boot remains enabled (verify with `mokutil --sb-state`)
+- 📊 `lsmod | grep vbox` shows three modules: vboxdrv, vboxnetflt, vboxnetadp
+- 🚀 VirtualBox starts without kernel driver errors
+- 💻 You can create and start virtual machines without issues
+- 🔒 Secure Boot remains enabled (verify with `mokutil --sb-state`)
 
 ---
 
-## Important Notes
+## 📝 Important Notes
 
-### Persistence between updates
+### 🔄 Persistence between updates
 
 - **This configuration persists between kernel updates**
 - Every time the kernel is updated, DKMS automatically:
-  1. Recompiles VirtualBox modules
-  2. Signs them with the enrolled MOK key
-  3. Installs them in the new kernel
+  1. 🔨 Recompiles VirtualBox modules
+  2. ✍️ Signs them with the enrolled MOK key
+  3. 📦 Installs them in the new kernel
 - **You don't need to repeat the MOK enrollment process**
 
-### Key locations
+### 📍 Key locations
 
-- **Ubuntu MOK keys:** `/var/lib/shim-signed/mok/`
+- **🔑 Ubuntu MOK keys:** `/var/lib/shim-signed/mok/`
   - `MOK.priv` - Private key (used for signing)
   - `MOK.der` - Public key (enrolled in UEFI firmware)
-- **Custom signing script:** `/root/module-signing/sign-vbox.sh`
-- **DKMS configuration:** `/etc/dkms/virtualbox.conf`
+- **⚙️ Custom signing script:** `/root/module-signing/sign-vbox.sh`
+- **🔧 DKMS configuration:** `/etc/dkms/virtualbox.conf`
 
-### Security
+### 🛡️ Security
 
 - The private key (`MOK.priv`) is protected with 600 permissions (only root can read it)
 - This key can only sign kernel modules, not user executables
 - Secure Boot continues to protect the boot process
 
-### Troubleshooting
+### 🔧 Troubleshooting
 
 If VirtualBox stops working after a kernel update:
 
-1. Verify that modules are compiled:
+1. 🔍 Verify that modules are compiled:
    ```
    ls /lib/modules/$(uname -r)/updates/dkms/vbox*
    ```
 
-2. If they don't exist, recompile:
+2. 🔨 If they don't exist, recompile:
    ```
    sudo dkms install virtualbox/$(dpkg -l | grep virtualbox-dkms | awk '{print $3}' | cut -d'-' -f1)
    ```
 
-3. Verify that the MOK key is still enrolled:
+3. 🔑 Verify that the MOK key is still enrolled:
    ```
    sudo mokutil --test-key /var/lib/shim-signed/mok/MOK.der
    ```
 
-4. Try loading the modules:
+4. ⚡ Try loading the modules:
    ```
    sudo modprobe vboxdrv
    lsmod | grep vbox
@@ -314,7 +314,7 @@ If VirtualBox stops working after a kernel update:
 
 ---
 
-## References
+## 📚 References
 
 - [Ubuntu Secure Boot Documentation](https://wiki.ubuntu.com/UEFI/SecureBoot)
 - [VirtualBox Manual - Secure Boot](https://www.virtualbox.org/manual/)
@@ -323,10 +323,20 @@ If VirtualBox stops working after a kernel update:
 
 ---
 
-## Credits
+## 🙏 Credits
 
 This guide was created based on practical experience solving the VirtualBox with Secure Boot problem on Ubuntu, compiling information from various Linux community sources.
 
-**Last updated:** November 2025  
-**Tested on:** Ubuntu 24.04 LTS with kernel 6.14.0-35-generic  
-**VirtualBox version:** 7.0.16
+**📅 Last updated:** November 2025  
+**🧪 Tested on:** Ubuntu 24.04 LTS with kernel 6.14.0-35-generic  
+**📦 VirtualBox version:** 7.0.16
+
+---
+
+## 🛡️ Authors and acknowledgment
+
+PX1 - devidence.dev ©
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
